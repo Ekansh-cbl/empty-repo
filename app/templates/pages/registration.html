@@ -1,11 +1,30 @@
 {% extends "base.html" %}
 
 {% block content %}
-<section class="grid grid-cols-1 xl:grid-cols-3 gap-6">
-  <div class="xl:col-span-2 bg-slate-900/60 border border-slate-800/60 rounded-xl p-6">
-    <div class="text-sm font-semibold mb-4">Capture set</div>
-    <form method="post" enctype="multipart/form-data" class="space-y-6">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<section class="grid grid-cols-1 xl:grid-cols-3 gap-6" data-camera-capture="registration">
+  <div class="xl:col-span-2 bg-slate-900/60 border border-slate-800/60 rounded-xl p-6 space-y-6">
+    <div>
+      <div class="text-sm font-semibold mb-2">Live camera</div>
+      <div class="text-xs text-slate-400" data-camera-status>Waiting for camera permission.</div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="bg-slate-950/60 border border-slate-800/60 rounded-lg p-4 md:col-span-2">
+        <div class="flex items-center justify-between text-xs text-slate-400 mb-3">
+          <span>Available cameras</span>
+          <span>Choose a device to capture from</span>
+        </div>
+        <div class="space-y-2" data-camera-device-select>
+          <div class="text-slate-400 text-sm">Waiting for device scan...</div>
+        </div>
+      </div>
+
+      <div class="bg-slate-950/60 border border-slate-800/60 rounded-lg p-4 md:col-span-2">
+        <video data-camera-preview class="w-full rounded-lg bg-black aspect-video" autoplay playsinline muted></video>
+        <canvas data-camera-canvas class="hidden"></canvas>
+      </div>
+
+      <div class="md:col-span-2 flex flex-wrap gap-3">
         {% for label, name in [
           ('Front view', 'capture_1'),
           ('Left profile', 'capture_2'),
@@ -13,13 +32,20 @@
           ('Top angle', 'capture_4'),
           ('Low angle', 'capture_5')
         ] %}
-          <label class="bg-slate-950/60 border border-slate-800/60 rounded-lg p-4 block">
-            <div class="text-xs text-slate-400">{{ label }}</div>
-            <input type="file" name="{{ name }}" accept="image/*" required class="mt-3 block w-full text-xs text-slate-300 file:mr-3 file:rounded-md file:border-0 file:bg-slate-800 file:px-3 file:py-2 file:text-slate-100" />
-          </label>
+          <div class="flex-1 min-w-[200px] bg-slate-950/60 border border-slate-800/60 rounded-lg p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="text-xs text-slate-400">{{ label }}</div>
+              <button type="button" data-camera-snapshot-button class="text-xs rounded-md bg-blue-500/20 px-3 py-1 text-blue-300">Capture</button>
+            </div>
+            <div class="text-[11px] text-slate-500">Snapshot will fill the {{ label|lower }} slot.</div>
+            <input type="file" name="{{ name }}" accept="image/*" hidden required data-camera-upload-input />
+            <div class="text-[11px] text-slate-500">No capture yet.</div>
+          </div>
         {% endfor %}
       </div>
+    </div>
 
+    <form method="post" enctype="multipart/form-data" class="space-y-6" id="registrationForm">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
           <label class="text-xs text-slate-400" for="subject_name">Subject name</label>
@@ -87,4 +113,45 @@
     </div>
   </div>
 </section>
+
+<script src="{{ url_for('static', path='camera.js') }}"></script>
+<script>
+  window.addEventListener('DOMContentLoaded', () => {
+    const form = document.getElementById('registrationForm');
+    const snapshotButtons = document.querySelectorAll('[data-camera-snapshot-button]');
+    const uploadInputs = document.querySelectorAll('[data-camera-upload-input]');
+
+    snapshotButtons.forEach((button, index) => {
+      button.addEventListener('camera-captured', (event) => {
+        const input = uploadInputs[index];
+        if (!input) return;
+        const blob = dataUrlToFile(event.detail.dataUrl, `capture-${index + 1}.jpg`);
+        const dataTransfer = new DataTransfer();
+        dataTransfer.items.add(blob);
+        input.files = dataTransfer.files;
+      });
+    });
+
+    function dataUrlToFile(dataUrl, filename) {
+      const [header, encoded] = dataUrl.split(',');
+      const mime = /:(.*?);/.exec(header)[1];
+      const binary = atob(encoded);
+      const length = binary.length;
+      const buffer = new Uint8Array(length);
+      for (let i = 0; i < length; i += 1) {
+        buffer[i] = binary.charCodeAt(i);
+      }
+      return new File([buffer], filename, { type: mime });
+    }
+
+    window.DualCamCamera.initializeCameraCapture({
+      listSelector: '[data-camera-device-select]',
+      videoSelector: '[data-camera-preview]',
+      canvasSelector: '[data-camera-canvas]',
+      statusSelector: '[data-camera-status]',
+      snapshotButtonsSelector: '[data-camera-snapshot-button]',
+      fileInputsSelector: '[data-camera-upload-input]',
+    });
+  });
+</script>
 {% endblock %}
