@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+  <div class="xl:col-span-2 bg-slate-900/60 border border-slate-800/60 rounded-xl p-5">
+    <div class="flex items-center justify-between">
+      <div>
+        <div class="text-sm font-semibold">Training runs</div>
+        <div class="text-xs text-slate-400">Latest 14 days</div>
+      </div>
+      <div class="text-xs text-slate-400">3 active</div>
+    </div>
+    <div class="mt-4 space-y-3 text-xs">
+      <div class="grid grid-cols-5 gap-3 text-slate-400 uppercase tracking-wider">
+        <div>Run</div>
+        <div>Status</div>
+        <div>Dataset</div>
+        <div>Owner</div>
+        <div>Metric</div>
+      </div>
+      {% for run in dashboard.training_runs %}
+        <div class="grid grid-cols-5 gap-3 items-center border-t border-slate-800/60 pt-3">
+          <div class="font-mono">{{ run.run }}</div>
+          <div class="{% if run.tone == 'healthy' %}text-emerald-400{% elif run.tone == 'warning' %}text-amber-400{% else %}text-slate-400{% endif %}">{{ run.status }}</div>
+          <div>{{ run.dataset }}</div>
+          <div>{{ run.owner }}</div>
+          <div>{{ run.metric }}</div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="bg-slate-900/60 border border-slate-800/60 rounded-xl p-5">
+    <div class="text-sm font-semibold">Current lifecycle</div>
+    <div class="text-xs text-slate-400">Model {{ dashboard.model_status.name }}</div>
+    <div class="mt-4 space-y-3 text-xs">
+      {% for step in dashboard.lifecycle_steps %}
+        <div class="flex items-center justify-between bg-slate-950/60 border border-slate-800/60 rounded-lg p-3">
+          <span>{{ step.label }}</span>
+          <span class="{% if step.tone == 'healthy' %}text-emerald-400{% elif step.tone == 'warning' %}text-amber-400{% elif step.tone == 'danger' %}text-rose-400{% else %}text-slate-400{% endif %}">{{ step.status }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+  <div class="xl:col-span-2 bg-slate-900/60 border border-slate-800/60 rounded-xl p-5">
+    <div class="text-sm font-semibold">Dataset coverage</div>
+    <div class="text-xs text-slate-400">Frames per zone</div>
+    <div class="mt-4 space-y-3">
+      {% for item in dashboard.dataset_coverage %}
+        <div>
+          <div class="flex items-center justify-between text-xs text-slate-400">
+            <span>{{ item.label }}</span><span class="font-mono">{{ item.value }}</span>
+          </div>
+          <div class="h-2 bg-slate-800 rounded-full">
+            <div class="h-2 bg-blue-500 rounded-full" style="width: {{ item.width }}"></div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="bg-slate-900/60 border border-slate-800/60 rounded-xl p-5">
+    <div class="text-sm font-semibold">Model registry</div>
+    <div class="text-xs text-slate-400">Latest versions</div>
+    <div class="mt-4 space-y-3 text-xs">
+      {% for model in dashboard.model_registry %}
+        <div class="border-b border-slate-800/60 pb-3 last:border-b-0 last:pb-0">
+          <div class="font-mono">{{ model.version }}</div>
+          <div class="text-slate-400">{{ model.status }}</div>
+        </div>
+      {% endfor %}
+    </div>
+    <button class="mt-4 w-full bg-slate-800 hover:bg-slate-700 text-sm py-2 rounded-lg">Compare models</button>
+  </div>
+</section>
+{% endblock %}

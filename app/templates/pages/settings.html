@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% for section in dashboard.settings_sections %}
+  <section class="bg-slate-900/60 border border-slate-800/60 rounded-xl p-6 {% if not loop.last %}mb-6{% endif %}">
+    <div class="text-sm font-semibold">{{ section.title }}</div>
+    <div class="text-xs text-slate-400">{{ section.description }}</div>
+    <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+      {% for field in section.fields %}
+        <div>
+          <label class="text-xs text-slate-400">{{ field.label }}</label>
+          <input class="mt-2 w-full bg-slate-950/60 border border-slate-800 rounded-lg px-3 py-2" placeholder="{{ field.placeholder }}" />
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+{% endfor %}
+
+<section class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+  <div class="bg-slate-900/60 border border-slate-800/60 rounded-xl p-6">
+    <div class="text-sm font-semibold">Notifications</div>
+    <div class="text-xs text-slate-400">Alert delivery preferences</div>
+    <div class="mt-4 space-y-3 text-sm">
+      <label class="flex items-center gap-3">
+        <input type="checkbox" class="h-4 w-4" checked />
+        Ops channel Slack alerts
+      </label>
+      <label class="flex items-center gap-3">
+        <input type="checkbox" class="h-4 w-4" checked />
+        Email incident summary
+      </label>
+      <label class="flex items-center gap-3">
+        <input type="checkbox" class="h-4 w-4" />
+        SMS critical outages
+      </label>
+    </div>
+  </div>
+
+  <div class="bg-slate-900/60 border border-slate-800/60 rounded-xl p-6">
+    <div class="text-sm font-semibold">API keys</div>
+    <div class="text-xs text-slate-400">Integration tokens</div>
+    <div class="mt-4 space-y-3">
+      <div class="bg-slate-950/60 border border-slate-800/60 rounded-lg p-3 text-xs flex items-center justify-between">
+        <div class="font-mono">key_live_7f2a...</div>
+        <button class="text-blue-400">Rotate</button>
+      </div>
+      <button class="w-full bg-slate-800 hover:bg-slate-700 text-sm py-2 rounded-lg">Create new key</button>
+    </div>
+  </div>
+</section>
+{% endblock %}

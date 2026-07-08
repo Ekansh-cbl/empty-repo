@@ -1,0 +1,38 @@
+[
+  {
+    "id": "T001",
+    "title": "Scaffold the FastAPI project and shared layout",
+    "status": "pending",
+    "files": ["pyproject.toml", "app/main.py", "app/templates/base.html"]
+  },
+  {
+    "id": "T002",
+    "title": "Build the shared dark-tech shell and top-level navigation",
+    "status": "pending",
+    "files": ["app/templates/base.html", "app/templates/partials/nav.html", "app/static/styles.css"]
+  },
+  {
+    "id": "T003",
+    "title": "Implement the Overview, Cameras, IDs, Training, and Settings pages",
+    "status": "pending",
+    "files": ["app/routes/pages.py", "app/templates/*.html", "app/services/state.py"]
+  },
+  {
+    "id": "T004",
+    "title": "Implement the Registration workflow and submission history",
+    "status": "pending",
+    "files": ["app/routes/registration.py", "app/templates/registration.html", "app/services/state.py"]
+  },
+  {
+    "id": "T005",
+    "title": "Add automated tests for routes and form submission",
+    "status": "pending",
+    "files": ["tests/test_pages.py", "tests/test_registration.py"]
+  },
+  {
+    "id": "T006",
+    "title": "Validate the app in browser and polish fidelity gaps",
+    "status": "pending",
+    "files": ["app/templates/*.html", "app/static/*"]
+  }
+]

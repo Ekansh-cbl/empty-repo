@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+  <div class="xl:col-span-2 bg-slate-900/60 border border-slate-800/60 rounded-xl p-5">
+    <div class="flex items-center justify-between">
+      <div>
+        <div class="text-sm font-semibold">Active ID list</div>
+        <div class="text-xs text-slate-400">48 IDs tracked in the last hour</div>
+      </div>
+      <div class="text-xs text-slate-400">Sorted by confidence</div>
+    </div>
+    <div class="mt-4 space-y-3 text-xs">
+      <div class="grid grid-cols-5 gap-3 text-slate-400 uppercase tracking-wider">
+        <div>ID</div>
+        <div>Last seen</div>
+        <div>Camera</div>
+        <div>Matches</div>
+        <div>Confidence</div>
+      </div>
+      {% for item in dashboard.active_ids %}
+        <div class="grid grid-cols-5 gap-3 items-center border-t border-slate-800/60 pt-3">
+          <div class="font-mono">{{ item.id }}</div>
+          <div>{{ item.last_seen }}</div>
+          <div>{{ item.camera }}</div>
+          <div>{{ item.matches }}</div>
+          <div class="{% if item.tone == 'healthy' %}text-emerald-400{% else %}text-amber-400{% endif %}">{{ item.confidence }}</div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="bg-slate-900/60 border border-slate-800/60 rounded-xl p-5">
+    <div class="text-sm font-semibold">Selected ID</div>
+    <div class="text-xs text-slate-400">{{ dashboard.selected_id.id }}</div>
+    <div class="mt-4 space-y-3 text-xs">
+      <div class="flex items-center justify-between">
+        <span>First seen</span>
+        <span class="font-mono">{{ dashboard.selected_id.first_seen }}</span>
+      </div>
+      <div class="flex items-center justify-between">
+        <span>Last seen</span>
+        <span class="font-mono">{{ dashboard.selected_id.last_seen }}</span>
+      </div>
+      <div class="flex items-center justify-between">
+        <span>Camera trail</span>
+        <span class="font-mono">{{ dashboard.selected_id.camera_trail }}</span>
+      </div>
+    </div>
+    <div class="mt-4 text-xs text-slate-400">Trail timeline</div>
+    <div class="mt-2 space-y-2">
+      {% for stop in dashboard.selected_id.timeline %}
+        <div class="bg-slate-950/60 border border-slate-800/60 rounded-lg p-3 text-xs">
+          <div class="flex items-center justify-between">
+            <span>{{ stop.location }}</span>
+            <span class="font-mono">{{ stop.time }}</span>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+    <button class="mt-4 w-full bg-slate-800 hover:bg-slate-700 text-sm py-2 rounded-lg">Open detail</button>
+  </div>
+</section>
+{% endblock %}

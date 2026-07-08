@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+  {% for metric in dashboard.overview_metrics %}
+    <div class="bg-slate-900/70 border border-slate-800/60 rounded-xl p-4">
+      <div class="text-xs text-slate-400">{{ metric.label }}</div>
+      <div class="text-2xl font-semibold mt-2">{{ metric.value }}</div>
+      <div class="text-xs mt-2 {% if metric.tone == 'healthy' %}text-emerald-400{% elif metric.tone == 'warning' %}text-amber-400{% elif metric.tone == 'danger' %}text-rose-400{% else %}text-slate-400{% endif %}">{{ metric.note }}</div>
+    </div>
+  {% endfor %}
+</section>
+
+<section class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+  <div class="xl:col-span-2 bg-slate-900/60 border border-slate-800/60 rounded-xl p-5">
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <div class="text-sm font-semibold">Live camera feeds</div>
+        <div class="text-xs text-slate-400">Last frame within 2 seconds</div>
+      </div>
+      <button class="text-xs text-blue-400">View all</button>
+    </div>
+    <div class="space-y-3">
+      {% for feed in dashboard.live_camera_feeds %}
+        <div class="flex items-center justify-between bg-slate-950/60 border border-slate-800/60 rounded-lg p-3">
+          <div>
+            <div class="text-sm font-semibold">{{ feed.name }}</div>
+            <div class="text-xs text-slate-400 font-mono">{{ feed.details }}</div>
+          </div>
+          <div class="text-xs {% if feed.status == 'Stable' %}text-emerald-400{% elif feed.status == 'Jitter' %}text-amber-400{% else %}text-rose-400{% endif %}">{{ feed.status }}</div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="bg-slate-900/60 border border-slate-800/60 rounded-xl p-5">
+    <div class="text-sm font-semibold">Recent detections</div>
+    <div class="text-xs text-slate-400 mb-3">Last 12 minutes</div>
+    <div class="space-y-2 text-xs">
+      {% for detection in dashboard.recent_detections %}
+        <div class="flex items-center justify-between border-b border-slate-800/60 pb-2 last:border-b-0 last:pb-0">
+          <div class="font-mono">{{ detection.id }}</div>
+          <div class="text-slate-400">{{ detection.camera }}</div>
+          <div class="{% if detection.tone == 'healthy' %}text-emerald-400{% else %}text-amber-400{% endif %}">{{ detection.confidence }}</div>
+        </div>
+      {% endfor %}
+    </div>
+    <button class="mt-4 w-full bg-slate-800 hover:bg-slate-700 text-sm py-2 rounded-lg">Review queue</button>
+  </div>
+</section>
+
+<section class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+  <div class="bg-slate-900/60 border border-slate-800/60 rounded-xl p-5">
+    <div class="text-sm font-semibold">Registration queue</div>
+    <div class="text-xs text-slate-400">5 pending captures</div>
+    <div class="mt-4 space-y-3">
+      {% for item in dashboard.registration_queue %}
+        <div class="flex items-center justify-between text-sm">
+          <div>{{ item.subject }}</div>
+          <div class="text-xs text-slate-400">{{ item.status }}</div>
+        </div>
+      {% endfor %}
+    </div>
+    <a href="/registration" class="mt-4 inline-flex w-full items-center justify-center bg-blue-500 text-slate-950 font-semibold py-2 rounded-lg">Open registration</a>
+  </div>
+
+  <div class="xl:col-span-2 bg-slate-900/60 border border-slate-800/60 rounded-xl p-5">
+    <div class="flex items-center justify-between">
+      <div>
+        <div class="text-sm font-semibold">Model status</div>
+        <div class="text-xs text-slate-400">Current model: {{ dashboard.model_status.name }}</div>
+      </div>
+      <a href="/training" class="text-xs text-blue-400">View training</a>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4 text-sm">
+      <div class="bg-slate-950/60 border border-slate-800/60 rounded-lg p-3">
+        <div class="text-xs text-slate-400">Precision</div>
+        <div class="text-lg font-semibold mt-1">{{ dashboard.model_status.precision }}</div>
+      </div>
+      <div class="bg-slate-950/60 border border-slate-800/60 rounded-lg p-3">
+        <div class="text-xs text-slate-400">Recall</div>
+        <div class="text-lg font-semibold mt-1">{{ dashboard.model_status.recall }}</div>
+      </div>
+      <div class="bg-slate-950/60 border border-slate-800/60 rounded-lg p-3">
+        <div class="text-xs text-slate-400">Last trained</div>
+        <div class="text-lg font-semibold mt-1">{{ dashboard.model_status.last_trained }}</div>
+      </div>
+    </div>
+    <div class="mt-4 flex items-center justify-between text-xs text-slate-400">
+      <span>{{ dashboard.model_status.coverage_label }}</span>
+      <span class="font-mono">{{ dashboard.model_status.coverage_value }}</span>
+    </div>
+    <div class="mt-2 h-2 bg-slate-800 rounded-full">
+      <div class="h-2 bg-emerald-400 rounded-full w-[72%]"></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DualCam Ops | {{ page_title }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="{{ url_for('static', path='styles.css') }}" />
+</head>
+<body class="bg-slate-950 text-slate-100 font-[Manrope] scrollbar-thin">
+  <div class="page-shell min-h-screen flex">
+    <aside class="hidden lg:flex w-72 flex-col border-r border-slate-800/60 bg-slate-950">
+      <div class="px-6 py-6">
+        <div class="text-lg font-semibold">DualCam Ops</div>
+        <div class="text-xs text-slate-400 mt-1">Ops Cluster A</div>
+      </div>
+      <nav class="flex-1 px-4 space-y-1 text-sm" aria-label="Primary navigation">
+        {% for item in nav_items %}
+          <a
+            href="{{ item.href }}"
+            class="flex items-center justify-between px-3 py-2 rounded-lg {% if item.is_active %}nav-active{% else %}text-slate-300 hover:bg-slate-900{% endif %}"
+            {% if item.is_active %}aria-current="page"{% endif %}
+          >
+            {{ item.label }}
+          </a>
+        {% endfor %}
+      </nav>
+      <div class="px-6 py-4 border-t border-slate-800/60 text-xs text-slate-400">Shift Lead: Nia Lopez</div>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="flex items-center justify-between gap-4 px-6 py-4 border-b border-slate-800/60 bg-slate-950/80 sticky top-0 z-10 backdrop-blur">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="menuBtn" class="lg:hidden p-2 rounded-md bg-slate-900" aria-controls="mobileNav" aria-expanded="false">Menu</button>
+          <div class="min-w-0">
+            <div class="text-lg font-semibold">{{ page_title }}</div>
+            <div class="text-xs text-slate-400">{{ page_description }}</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="hidden md:flex items-center gap-2 bg-slate-900 px-3 py-2 rounded-lg text-xs text-slate-300">
+            <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+            All services healthy
+          </div>
+          <button class="bg-blue-500 hover:bg-blue-400 text-slate-950 font-semibold px-3 py-2 rounded-lg text-sm">New registration</button>
+        </div>
+      </header>
+
+      <main class="p-6 space-y-6" data-sitemap="{{ active_page }}">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <div id="mobileNav" class="lg:hidden fixed inset-0 bg-slate-950/90 hidden">
+    <div class="bg-slate-950 w-72 h-full border-r border-slate-800/60 p-6 space-y-2">
+      <div class="flex items-center justify-between mb-6">
+        <div class="text-lg font-semibold">DualCam Ops</div>
+        <button id="closeNav" class="text-sm text-slate-400">Close</button>
+      </div>
+      {% for item in nav_items %}
+        <a href="{{ item.href }}" class="block px-3 py-2 rounded-lg {% if item.is_active %}nav-active{% else %}text-slate-300{% endif %}">{{ item.label }}</a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <script>
+    const menuBtn = document.getElementById('menuBtn');
+    const mobileNav = document.getElementById('mobileNav');
+    const closeNav = document.getElementById('closeNav');
+    if (menuBtn && mobileNav) {
+      menuBtn.addEventListener('click', () => {
+        mobileNav.classList.remove('hidden');
+        menuBtn.setAttribute('aria-expanded', 'true');
+      });
+    }
+    if (closeNav && mobileNav && menuBtn) {
+      closeNav.addEventListener('click', () => {
+        mobileNav.classList.add('hidden');
+        menuBtn.setAttribute('aria-expanded', 'false');
+      });
+    }
+  </script>
+</body>
+</html>
