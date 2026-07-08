@@ -39,4 +39,4 @@ def render_page(
     }
     if context:
         page_context.update(context)
-    return templates.TemplateResponse(template_name, page_context)
+    return templates.TemplateResponse(request, template_name, page_context)
