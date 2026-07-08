@@ -32,7 +32,8 @@ def render_page(
         "page_title": page_title,
         "page_description": page_description,
         "nav_items": [
-            {**item, "is_active": item["key"] == active_page} for item in NAV_ITEMS
+            {"label": item["label"], "href": item["href"], "key": item["key"], "is_active": item["key"] == active_page}
+            for item in NAV_ITEMS
         ],
         "active_page": active_page,
     }

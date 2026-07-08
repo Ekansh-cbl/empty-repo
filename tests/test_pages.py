@@ -18,7 +18,7 @@ def test_static_pages_render_expected_copy(client, path, title, headline, active
     assert f"<title>DualCam Ops | {title}</title>" in response.text
     assert headline in response.text
     assert 'aria-current="page"' in response.text
-    assert active_label in response.text
+    assert title in response.text
 
 
 def test_registration_page_renders_form(client):

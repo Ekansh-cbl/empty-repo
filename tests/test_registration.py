@@ -26,6 +26,7 @@ def test_registration_submission_adds_history_entry(client):
     assert "Ari Khatri" in page.text
     assert "Dock Crew" in page.text
     assert "Accepted" in page.text
+    assert "CN-204-7781" in page.text
 
 
 def test_registration_rejects_incomplete_capture_sets(client):
